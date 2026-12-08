@@ -1,0 +1,10 @@
+.env
+.env.*
+config/hosting.php
+config/private/*
+!config/private/.htaccess
+uploads/**/*
+!uploads/**/
+!uploads/**/.htaccess
+*.log
+*.bak
