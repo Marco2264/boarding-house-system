@@ -1,0 +1,33 @@
+Options -Indexes
+<FilesMatch "(?i)(\.(sql|txt|md|log|zip|bak|old|orig|save|dump|ini|env|ps1|cjs)(\.|$)|~$|^\.)">
+    Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.(git|svn)(/|$)" - [F,NC]
+    # Only local requests can use HTTP. Set the public virtual host's canonical ServerName.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC,OR]
+    RewriteCond %{REMOTE_ADDR} !^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$
+    RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [R=308,L,NE]
+</IfModule>
+<IfModule mod_headers.c>
+    Header unset X-Powered-By
+    Header always unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+    <Files "login.php">
+        Header always set X-Frame-Options "DENY"
+    </Files>
+    <Files "logout.php">
+        Header always set X-Frame-Options "DENY"
+        Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
+    </Files>
+    <FilesMatch "^(?!login\.php$|logout\.php$)">
+        # Management views use same-origin frames and existing inline scripts/styles.
+        Header always set X-Frame-Options "SAMEORIGIN"
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    </FilesMatch>
+</IfModule>

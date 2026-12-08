@@ -1,0 +1,76 @@
+/* Consolidated Font Faces & Typography */
+
+/* === font-faces.css === */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/earth-font-1.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/earth-font-2.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/earth-font-3.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/earth-font-4.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/earth-font-5.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/earth-font-6.ttf) format('truetype');
+}
+
+/* === font-alternatives.css === */
+@font-face {font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/font-1.ttf') format('truetype');}
+@font-face {font-family:'Cabin';font-style:normal;font-weight:400 700;font-display:swap;src:url('../fonts/Cabin-variable.ttf') format('truetype');}
+@font-face {font-family:'Open Sans';font-style:normal;font-weight:300 800;font-display:swap;src:url('../fonts/OpenSans-variable.ttf') format('truetype');}
+@font-face {font-family:'Lora';font-style:normal;font-weight:400 700;font-display:swap;src:url('../fonts/Lora-variable.ttf') format('truetype');}
+@font-face {font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/Montserrat-variable.ttf') format('truetype');}
+@font-face {font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/font-2.ttf') format('truetype');}
+@font-face {font-family:'Nunito';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/font-3.ttf') format('truetype');}
+@font-face {font-family:'Nunito';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/font-4.ttf') format('truetype');}
+@font-face {font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/font-5.ttf') format('truetype');}
+
+/* === typography.css === */
+:root {
+    --font-family:'Plus Jakarta Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --font-heading:'Fraunces',Georgia,'Times New Roman',serif;
+}
+body.app-layout,body.auth-layout,body#public-site {
+    font-family:var(--font-family) !important;
+}
+body :is(button,input,select,textarea) {
+    font-family:var(--font-family) !important;
+}
+body.app-layout :is(h1,h2,h3,h4),
+body.auth-layout :is(h1,h2,h3,h4),
+body#public-site :is(h1,h2,h3,h4) {
+    font-family:var(--font-heading) !important;
+    font-weight:400 !important;
+    font-synthesis:none;
+    letter-spacing:-.01em;
+}

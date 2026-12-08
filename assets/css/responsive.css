@@ -1,0 +1,182 @@
+/* Shared phone and tablet layout. Media queries mirror the JS phone breakpoint. */
+:root {
+    --touch-target: 2.75rem;
+    --tablet-rail: 4.125rem;
+    --drawer-width: 18rem;
+    --phone-chart-height: 15rem;
+    --phone-gutter: var(--space-3);
+    --mobile-motion: 180ms;
+}
+.mobile-page-title, .mobile-page-count, .mobile-filters-trigger, .mobile-filters-sheet:not([open]) { display: none; }
+@media (max-width: 640px) {
+    html { scroll-padding-block-start: var(--topbar-height); }
+    body.app-layout.navigation-open { overflow: hidden; }
+    html body.app-layout .app-main { min-width: 0; }
+    html body.app-layout .app-sidebar {
+        width: min(var(--drawer-width), 86vw);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transition: transform var(--mobile-motion) ease, visibility var(--mobile-motion);
+    }
+    html body.app-layout .sidebar-backdrop.is-open { background: var(--modal-backdrop); }
+    html body.app-layout .system-topbar {
+        min-height: var(--topbar-height);
+        padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right)) var(--space-1) max(var(--space-2), env(safe-area-inset-left));
+        gap: var(--space-2);
+    }
+    .mobile-page-title { display: block; }
+    .system-topbar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.125rem; }
+    html body .system-topbar :is(.mobile-menu-toggle,#notifications-trigger,.topbar-theme-toggle,#account-menu-trigger) {
+        flex-basis: var(--touch-target);
+        width: var(--touch-target);
+        min-height: var(--touch-target);
+    }
+    .system-topbar .topbar-profile-copy, .system-topbar #account-menu-trigger > svg { display: none; }
+    html body.app-layout .app-content.container.wide { padding-inline: var(--phone-gutter); }
+    body :is(.app-layout,.container,main) { min-inline-size: 0; }
+    body:is(.app-layout,.public-layout) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {
+        max-width: 100%;
+        min-height: var(--touch-target);
+        font-size: 1rem !important;
+        scroll-margin-block: var(--space-5);
+    }
+    body:is(.app-layout,.public-layout) :is(.btn,button[type=submit],.sidebar-close,.sidebar-link,.activity-expand button) { min-height: var(--touch-target); }
+    body:is(.app-layout,.public-layout) :is(form fieldset,form label,dialog,section,article) { min-inline-size: 0; }
+    body:is(.app-layout,.public-layout) :is(p,dd,td,li,label) { overflow-wrap: anywhere; }
+    body:is(.app-layout,.public-layout) img { max-inline-size: 100%; }
+    .app-layout .system-directory :is(.room-list-toolbar,.boarder-list-toolbar,.users-toolbar) > form { flex-basis: 100%; max-width: none; }
+    .app-layout .system-directory form:has(> .system-directory-search) { width: 100%; }
+    .app-layout .system-directory :is(.room-list-toolbar,.boarder-list-toolbar,.users-toolbar) > :is(.header-actions,.btn) { width: 100%; }
+    .system-directory .header-actions > .btn { width: 100%; justify-content: center; }
+    .system-directory .system-responsive-table tbody :is(td.actions,.mobile-row-actions) { grid-column: 1 / -1; }
+    .system-directory .system-responsive-table tbody td.mobile-row-name { font-weight: 700; }
+    .system-directory td:is(.mobile-row-name,.mobile-row-status,.mobile-row-actions)::before { display: none; }
+    .system-directory .mobile-row-status { text-align: end; }
+    .system-directory .mobile-row-actions .btn { max-width: 100%; white-space: normal; }
+    .system-directory nav :is(a,button), .activity-pagination :is(a,button) { min-height: var(--touch-target); display: inline-grid; place-content: center; }
+
+    .app-layout .dashboard-data { --dashboard-gap: var(--space-3); --dashboard-padding: var(--space-3); }
+    .dashboard-data .dashboard-metrics, .dashboard-data .dashboard-lists { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-data > .dashboard-filter, .dashboard-data > .dashboard-filter > select { width: 100%; }
+    .dashboard-data .dashboard-chart { height: var(--phone-chart-height); }
+    .dashboard-data .dashboard-due-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-data .dashboard-due-state { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .dashboard-data .dashboard-activity-row { grid-template-columns: auto minmax(0, 1fr); }
+    .dashboard-data .dashboard-activity-row time { grid-column: 2; }
+
+    html body.app-layout .activity-logs .activity-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .activity-toolbar .mobile-filters-trigger { display: inline-flex; margin: 0; align-self: center; }
+    html body.app-layout .mobile-filters-sheet {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100% !important;
+        max-width: 100%;
+        max-height: 90dvh;
+        margin: 0;
+        padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
+        box-shadow: none;
+    }
+    .mobile-filters-sheet::backdrop { background: var(--modal-backdrop); }
+    .mobile-filters-sheet[open] { animation: mobile-sheet-in var(--mobile-motion) ease-out; }
+    .mobile-filters-sheet .mobile-filters-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+    .mobile-filters-sheet .mobile-filters-heading h2 { margin: 0; }
+    .mobile-filters-sheet .mobile-filter-fields { display: grid; gap: var(--space-2); }
+    .mobile-filter-fields > :is(select,.btn) { width: 100%; margin: 0; }
+    .mobile-filter-fields .activity-mobile-sort { grid-template-columns: minmax(0, 1fr); }
+
+    html body.app-layout dialog[open]:is(.record-dialog,.room-modal-dialog,.collection-dialog,.move-out-dialog,.room-picker-dialog,#create-user-dialog,#boarder-edit-dialog,#payment-modal,#payment-entry-modal,#management-settings) {
+        inset: 0;
+        width: 100% !important;
+        max-width: none;
+        max-height: 100dvh;
+        height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+        overscroll-behavior: contain;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.app-layout dialog :is(.room-modal-header,.record-dialog-header,.collection-dialog-heading,.modal-header,.dialog-heading,.user-create-heading,.payment-modal-header) {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--surface);
+    }
+    body:is(.app-layout,.public-layout) :is(.form-grid,.user-form-grid,.booking-form-grid,.reservation-layout,.booking-profile,.booking-review-details,.configuration-field-grid,.room-form-grid,.payment-entry-grid,.form-row) {
+        grid-template-columns: minmax(0, 1fr) !important;
+        min-width: 0;
+    }
+    .app-layout dialog :is(.form-actions,.modal-actions,.user-account-actions,.room-modal-footer,.boarder-edit-footer,.payment-entry-actions,.room-renter-actions) {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+        padding-block: var(--space-2);
+    }
+    .app-layout dialog :is(.form-actions,.modal-actions,.user-account-actions,.room-modal-footer,.boarder-edit-footer,.payment-entry-actions,.room-renter-actions) button[type=submit] { flex: 1 1 100%; width: 100%; }
+
+    .auth-layout .login-shell { max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+    .auth-layout .login-password-toggle { min-width: var(--touch-target); min-height: var(--touch-target); }
+    html body#public-site :is(.booking-browse-grid,.reservation-layout,.booking-room-card) { grid-template-columns: minmax(0, 1fr); }
+    html body#public-site .booking-room-card { display: grid; width: 100%; }
+    html body#public-site .booking-card-photo { width: 100%; height: auto; aspect-ratio: 16/10; }
+    html body#public-site .booking-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+    html body#public-site :is(.booking-card-body,.booking-card-book) { min-width: 0; padding: var(--space-3); }
+    html body#public-site .booking-card-book { text-align: start; align-items: stretch; }
+    html body#public-site :is(.booking-card-reserve,.booking-reserve-button,#reservation-form button[type=submit]) { width: 100%; justify-content: center; }
+    html body#public-site .landing-search-header-inner { flex-wrap: wrap; gap: var(--space-2); }
+    html body#public-site .reservation-layout > * { min-width: 0; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+    html body.app-layout .app-sidebar {
+        position: sticky; inset: 0 auto auto 0; visibility: visible; transform: none;
+        width: var(--tablet-rail); min-width: var(--tablet-rail);
+    }
+    html body.app-layout .app-main { width: auto; min-width: 0; }
+    html body.app-layout .sidebar-menu { padding-inline: var(--space-2); }
+    html body.app-layout .sidebar-header { padding-inline: var(--space-2); justify-content: center; }
+    html body.app-layout .sidebar-menu .sidebar-link { justify-content: center; padding-inline: var(--space-2); }
+    .app-layout .sidebar-header .nav-brand > span:last-child:not(.nav-brand-icon),
+    .app-layout .sidebar-group > summary, .app-layout .sidebar-link-label, .app-layout .sidebar-identity-copy,
+    html body .system-topbar .mobile-menu-toggle, .app-sidebar .sidebar-close { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html body.app-layout .app-sidebar { transition: none; }
+}
+.mobile-row-more { display: none; }
+@media (max-width: 640px) {
+    .auth-layout .login-banner-copy { display: none; }
+    .auth-layout .login-banner { padding: var(--space-4); }
+    .auth-layout .login-form-panel { padding: var(--space-4); }
+    .system-directory .system-responsive-table tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .system-directory .system-responsive-table tbody td.mobile-row-name { grid-column: 1 / -1; order: -3; }
+    .system-directory .system-responsive-table tbody tr:has(.mobile-row-status) td.mobile-row-name { grid-column: auto; }
+    .system-directory .system-responsive-table tbody td.mobile-row-status { order: -3; }
+    .system-directory .system-responsive-table tbody td.mobile-row-actions { order: 2; }
+    .system-directory .system-responsive-table tbody td.actions { display: flex; align-items: center; gap: var(--space-2); }
+    .system-directory .system-responsive-table tbody tr:not([data-mobile-details]) td.mobile-row-extra { display: none; }
+    .system-directory .mobile-row-more { display: inline-flex; margin: 0; }
+    .system-directory .room-table-more, .app-sidebar .sidebar-close { min-width: var(--touch-target); min-height: var(--touch-target); }
+    .mobile-filter-fields .activity-mobile-sort { display: grid; }
+    .mobile-filter-fields .activity-custom-range { grid-template-columns: minmax(0, 1fr); }
+    .activity-logs .activity-pagination { gap: var(--space-3); }
+    .mobile-page-count { display: inline; }
+    .system-directory .audit-pagination :is(a[aria-label^="Page "],.audit-page-current,span:not(.mobile-page-count)) { display: none; }
+    #public-site .booking-card-photo { min-width: 0; }
+    #public-site .booking-room-card .booking-card-book { grid-column: auto; grid-row: auto; }
+}
+@keyframes mobile-sheet-in {
+    from { translate: 0 var(--space-5); opacity: 0; }
+    to { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mobile-filters-sheet[open] { animation: none; }
+}
+@media (min-width: 1025px) and (max-width: 1100px) {
+    html body.app-layout .app-sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); }
+    .app-layout .sidebar-header .nav-brand > span:last-child:not(.nav-brand-icon),
+    .app-layout .sidebar-group > summary, .app-layout .sidebar-link-label, .app-layout .sidebar-identity-copy { display: revert; }
+    html body.app-layout .sidebar-menu .sidebar-link { justify-content: flex-start; }
+}

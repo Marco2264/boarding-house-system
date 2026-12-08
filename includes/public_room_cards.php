@@ -1,0 +1,12 @@
+    <?php foreach ($rooms as $r): $photo=$roomImages[$r['id']][0]['id'] ?? null; ?>
+    <article class="booking-room-card" data-room-card-preview data-search="<?= e($r['room_name'].' '.$r['description']) ?>" data-price="<?= e($r['monthly_price']) ?>" data-capacity="<?= (int)$r['capacity'] ?>" tabindex="0" aria-label="Preview <?= e($r['room_name']) ?>">
+        <div class="booking-card-photo"><?php if ($photo): ?><img src="<?= APP_BASE ?>/rooms/image.php?id=<?= (int)$photo ?>" alt="<?= e($r['room_name']) ?>" loading="lazy"><?php else: ?><span class="booking-photo-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><small>Photo coming soon</small></span><?php endif; ?></div>
+        <div class="booking-card-body">
+            <h3><a class="booking-room-title" href="<?= APP_BASE ?>/booking/index.php?room_id=<?= (int)$r['id'] ?>"><?= e($r['room_name']) ?></a></h3>
+            <p class="booking-card-location"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><?= e(systemLocation()) ?></p>
+            <p class="booking-room-description"><?= e($r['description']) ?></p>
+            <div class="booking-room-facts"><span class="booking-room-capacity">Good for <?= (int)$r['capacity'] ?> <?= (int)$r['capacity'] === 1 ? 'person' : 'people' ?></span><span class="booking-room-availability"><?php if ((int)$r['available'] === (int)$r['capacity']): ?>Fully available<?php else: ?><?= (int)$r['available'] ?> more <?= (int)$r['available'] === 1 ? 'space' : 'spaces' ?> available<?php endif; ?></span></div>
+        </div>
+        <div class="booking-card-book"><strong><?= peso($r['monthly_price']) ?></strong><small class="booking-monthly-label">Monthly</small><a class="btn booking-card-reserve" href="<?= APP_BASE ?>/booking/reserve.php?room_id=<?= (int)$r['id'] ?>">Reserve this room</a></div>
+    </article>
+    <?php endforeach; ?>
