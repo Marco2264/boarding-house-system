@@ -31,6 +31,8 @@ if (!$history) {
         if (($filter && $filter!==$bill['status']) || ($q!=='' && stripos($bill['room'].' '.implode(' ',$bill['names']),$q)===false)) unset($bills[$key]);
     }
     unset($bill);
+    // A search must never hide an unpaid balance from the eligibility check.
+    $canAdvance = $person && !$room && $total === 0 && advanceBillingCycle($pdo, $tenant) !== null;
 } else {
     $term='%'.$q.'%';
     $receipts=dbAll($pdo,"SELECT t.*,p.billing_cycle_start,p.payment_month,b.full_name,r.room_name FROM payment_transactions t
@@ -49,6 +51,9 @@ pageStart($tenant?'View balance':'Payments',false,false,topbarTitle:true);
 <a class="ledger-tab" <?= ($tab==='history')===$history ? 'aria-current="page"' : '' ?> href="?<?= e(http_build_query(['tab'=>$tab]+$params)) ?>"><?= e($label) ?></a>
 <?php endforeach; ?>
 <?php if ($room && !$tenant): ?><a class="btn btn-secondary ledger-room-options" href="?room_id=<?= $room ?>&amp;collect=1">Room payment options</a><?php endif; ?>
+<?php if (!$history && $canAdvance): ?>
+<button type="button" class="btn ledger-room-options" data-boarder-advance="<?= (int)$tenant ?>" aria-haspopup="dialog">Pay in advance</button>
+<?php endif; ?>
 </nav>
 <form method="get" class="ledger-toolbar" role="search">
 <?php foreach (array_diff_key($params,['q'=>1])+['tab'=>$history?'history':'outstanding'] as $name=>$value): ?><input type="hidden" name="<?= e($name) ?>" value="<?= e((string)$value) ?>"><?php endforeach; ?>

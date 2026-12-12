@@ -21,6 +21,11 @@
             target.innerHTML=html;target.scrollTop=0;
 
                 currentUrl=new URL(url);
+                const toggle = target.querySelector('[data-advance-toggle]');
+                if (opener?.matches('[data-boarder-advance]') && toggle) {
+                    toggle.checked = true;
+                    toggle.dispatchEvent(new Event('change', {bubbles: true}));
+                }
                 const view=currentUrl.searchParams.get('mode') === 'history' ? 'history' : 'payments';
                 for (const tab of modal.querySelectorAll('[data-payment-view]')) {
                     tab.setAttribute('aria-pressed',String(tab.dataset.paymentView === view));
@@ -42,6 +47,11 @@
         if(!modal.open)modal.showModal();load(url);
     }
     document.addEventListener('click',event=>{
+        const advanceButton = event.target.closest('[data-boarder-advance]');
+        if (advanceButton) {
+            open(advanceButton, new URLSearchParams({boarder_id: advanceButton.dataset.boarderAdvance}));
+            return;
+        }
         const tab=event.target.closest('[data-payment-view]');
         if(tab && modal.contains(tab) && currentUrl) {
             if (saving) return;
