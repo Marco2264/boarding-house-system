@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/app.php'; 
-requireLogin();
+requireBoarderAccess();
 syncAllBilling($pdo);
 
 $filterLabel = 'Filter boarders by room assignment';

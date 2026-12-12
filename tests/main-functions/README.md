@@ -1,12 +1,14 @@
-# Main function automated tests
+# Release verification
 
-Requirements: Windows, Python 3.9 or later, Git, Node.js with npm, Microsoft Edge, and XAMPP with PHP and the MariaDB utilities. From the repository root, open PowerShell in tests/main-functions.
+Use Windows, Git, Python 3.10+, Node.js with npm, Microsoft Edge and XAMPP with MariaDB utilities. Run from the project root in a Git checkout of the submitted revision. The application itself also runs from the source ZIP. For automated checks clone the repository so the runner can export the selected commit.
 
-1. Install the pinned browser driver with npm install.
-2. Use the enclosing Git checkout as the assessment source.
-3. Run: py run_tests.py --repo ../..
-4. For a different XAMPP location, add --xampp D:\xampp. To select a different Git revision, add --revision followed by its commit. By default the runner tests e65321b.
+```powershell
+npm install --prefix tests/main-functions
+python -u tests/main-functions/run_tests.py --revision HEAD --output ../verification
+```
 
-The Python entry point imports the schema into a separate, temporary MariaDB instance, creates a test administrator, instruments an isolated Git snapshot, and runs MF-01 through MF-20. The included JavaScript helper uses Playwright, authenticated PHP requests, and SQL assertions. All names and address fixtures are synthetic. Keep the helper beside run_tests.py.
+For a custom XAMPP directory add `--xampp D:/xampp`. Run outside a production installation. The Python runner starts a disposable database on loopback, verifies its data directory, imports database.sql and initializes test accounts. Two local PHP processes serve an instrumented Git snapshot. Uncommitted application edits are excluded.
 
-Each run writes a timestamped folder under test-results containing case-register.csv, case-results.json, core-coverage.json and database.log. Exit status 0 means all 20 cases passed. A failing case or setup error gives a nonzero exit. Coverage measures named function entries in seven selected core modules, separate from the acceptance pass rate.
+The register includes 20 main workflows, 23 browser checks, 19 additional checks and five PHP integration suites. All 67 must pass for exit code zero. The 25 requirements in the report have their own identifiers. TC-21 requires human verification. requirements.csv is a separate blank manual worksheet.
+
+The timestamped output contains case-register.csv, case-results.json, core-coverage.json and a local database log. Coverage counts named functions entered in seven selected PHP modules. Revisit the 48-function baseline if those modules change. The GitHub workflow checks syntax only.

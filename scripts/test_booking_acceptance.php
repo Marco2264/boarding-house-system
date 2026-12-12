@@ -65,9 +65,9 @@ try {
     acceptanceMustFail(fn()=>rejectBooking($pdo,$single),'Accepted assignments cannot be rejected by a stale menu');
     foreach([$single,$reuse,$group] as $bookingId) acceptanceCheck(dbOne($pdo,'SELECT status FROM bookings WHERE id=?',[$bookingId])['status']==='checked_in','Accepted booking has completed assignment status');
     $review=renderBookingReview($pdo,$single);
-    acceptanceCheck(str_contains($review,'Assigned renters') && str_contains($review,'../boarders/view.php?id='.$assigned[0]),'Accepted review links directly to its assigned renter');
+    acceptanceCheck(str_contains($review,'Assigned boarders') && str_contains($review,'../boarders/view.php?id='.$assigned[0]),'Accepted review links directly to its assigned boarder');
     $list=renderBookingList($pdo);
-    acceptanceCheck(str_contains($list,'data-booking-menu') && str_contains($list,'booking-accept-action') && str_contains($list,'>Reject</button>'),'Booking table renders three-dot menus with accept and reject actions');
+    acceptanceCheck(str_contains($list,'data-booking-decision') && str_contains($list,'value="accept"') && str_contains($list,'value="reject"') && str_contains($list,'>Reject</button>'),'Booking table renders direct accept and reject actions');
     acceptanceCheck(str_contains($list,'data-booking-filters') && !str_contains($list,'<th>Status</th>') && !str_contains($list,'<th>Occupants</th>') && !str_contains($list,'name="status"'),'Booking list renders live search without status, occupants, or filter dropdown');
 } finally {
     // Include any newly created fixture profiles even when an assertion fails.

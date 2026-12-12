@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/app.php';
-requireLogin();
+requireBoarderAccess();
 
 $id = validId($_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['boarder_id'] ?? null) : ($_GET['id'] ?? null));
 if (!$id || !dbOne($pdo, 'SELECT id FROM boarders WHERE id=? AND deleted_at IS NULL', [$id])) {

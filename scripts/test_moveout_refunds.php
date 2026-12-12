@@ -10,7 +10,8 @@ require __DIR__.'/../includes/boarder_deletion.php';
 $tag=bin2hex(random_bytes(5));$user=$room=$id=0;
 function moveCheck(bool $ok,string $label): void { if(!$ok) throw new RuntimeException($label); echo "PASS: $label\n"; }
 try {
- dbRun($pdo,"INSERT INTO users(name,username,password,role,status) VALUES (?,?,'unused','staff','active')",['Refund test','refund_'.$tag]); $user=(int)$pdo->lastInsertId();$_SESSION['user']=['id'=>$user];
+ $password=bin2hex(random_bytes(16));
+ dbRun($pdo,"INSERT INTO users(name,username,password,role,status) VALUES (?,?,?,'admin','active')",['Refund test','refund_'.$tag,appPasswordHash($password)]); $user=(int)$pdo->lastInsertId();$_SESSION['user']=['id'=>$user];
  $token=csrfToken();$session=session_id();session_write_close();
  dbRun($pdo,'INSERT INTO rooms(room_name,capacity,monthly_price) VALUES (?,2,300)',['Refund '.$tag]);$room=(int)$pdo->lastInsertId();
  $start=date('Y-m-d',strtotime('-10 days'));
@@ -19,7 +20,10 @@ try {
  syncBoarderBilling($pdo,$id);$bill=dbOne($pdo,'SELECT * FROM payments WHERE boarder_id=?',[$id]);
  dbRun($pdo,'INSERT INTO payment_transactions(payment_id,amount,paid_on,recorded_by) VALUES (?,300,?,?)',[$bill['id'],date('Y-m-d'),$user]);
  $send=static function(array $request) use($session): void { $cmd=escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' moveout '.escapeshellarg($session).' '.escapeshellarg(base64_encode(json_encode($request)));shell_exec($cmd); };
- $send(['csrf_token'=>$token,'boarder_id'=>$id,'action'=>'end','date'=>date('Y-m-d')]);
+ $request=['csrf_token'=>$token,'boarder_id'=>$id,'action'=>'end','date'=>date('Y-m-d')];
+ $send($request);
+ moveCheck((bool)dbOne($pdo,"SELECT id FROM room_assignments WHERE boarder_id=? AND status='active'",[$id]),'Move-out requires password confirmation');
+ $send(['confirm_password'=>$password,'csrf_token'=>$token,'boarder_id'=>$id,'action'=>'end','date'=>date('Y-m-d')]);
  moveCheck(!dbOne($pdo,"SELECT id FROM room_assignments WHERE boarder_id=? AND status='active'",[$id]),'Move-out ends the assignment without refund confirmation');
  moveCheck(dbOne($pdo,'SELECT amount FROM payments WHERE id=?',[$bill['id']])['amount']==='300.00','Departure bill covers the retained payment');
  moveCheck(dbOne($pdo,'SELECT refunded_amount FROM payment_transactions WHERE payment_id=?',[$bill['id']])['refunded_amount']==='0.00','Move-out preserves the original receipt');

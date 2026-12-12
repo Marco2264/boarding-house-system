@@ -1,4 +1,4 @@
-"""Run MF-01 through MF-20 against an isolated copy of a Windows XAMPP project."""
+"""Run the 67 release checks against an isolated copy of a Windows XAMPP project."""
 import argparse
 import csv
 import hashlib
@@ -66,7 +66,7 @@ def prepare_source(repo, revision, src):
             functions.add(name)
             return match[0] + " file_put_contents(getenv('MF_HITS'), '" + name + "' . PHP_EOL, FILE_APPEND | LOCK_EX); "
         file.write_text(re.sub(pattern, probe, file.read_text(encoding="utf-8-sig")), encoding="utf-8")
-    if commit.startswith("e65321b") and len(functions) != 48:
+    if len(functions) != 48:
         raise RuntimeError("Unexpected coverage denominator for the assessment build")
     # Local address fixtures keep the suite independent of third-party catalog servers.
     cache = src / "config/catalog-cache"
@@ -84,7 +84,7 @@ def prepare_source(repo, revision, src):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Git checkout of boarding-house-system")
-    parser.add_argument("--revision", default="e65321b", help="Git revision to test")
+    parser.add_argument("--revision", default="HEAD", help="Git revision to test")
     parser.add_argument("--xampp", type=Path, default=Path("C:/xampp"))
     parser.add_argument("--output", type=Path, default=Path("test-results"))
     args = parser.parse_args()
@@ -127,7 +127,7 @@ def main():
         hits = tmp / "hits"
         http = free_port()
         env = dict(os.environ, APP_CONFIG_FILE=str(cfg), PHP_INI_SCAN_DIR=str(ini), MF_HITS=str(hits),
-                   MYSQL_CLIENT=mysql, MYSQL_TCP_PORT=str(port), MYSQL_PWD=pw, QADB=db, QAPASS=admin,
+                   PHP_BINARY=php, MYSQL_CLIENT=mysql, MYSQL_TCP_PORT=str(port), MYSQL_PWD=pw, QADB=db, QAPASS=admin,
                    URL=f"http://127.0.0.1:{http}/boarding-house-system/", OUTPUT=str(out/"case-results.json"))
         with (src/"database.sql").open("rb") as schema:
             sp.run([mysql,*address,"-u"+db,db],stdin=schema,env=env,check=True)
@@ -140,15 +140,39 @@ def main():
         service = sp.Popen([php,"-S",f"127.0.0.1:{http}","-t",str(web)],cwd=src,env=env,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
         stack.callback(stop, service)
         wait_ready(service, http)
+        port2 = free_port()
+        env['SECOND']=f"http://127.0.0.1:{port2}/boarding-house-system/"
+        second=sp.Popen([php,"-S",f"127.0.0.1:{port2}","-t",str(web)],cwd=src,env=env,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+        stack.callback(stop,second)
+        wait_ready(second,port2)
         sp.run([node,str(HERE/"main-functions.cjs")],cwd=src,env=env,check=True,timeout=240)
         cases = json.loads((out/"case-results.json").read_text(encoding="utf-8"))
-        if [row["id"] for row in cases] != [f"MF-{n:02}" for n in range(1,21)]:
+        expected = {f"MF-{i:02}" for i in range(1,21)} | {f"UI-{i:02}" for i in range(1,24)}
+        expected.update("FR1 FR10 NFR2 NFR10 FR2 DEL-HISTORY FR4 FR5 FR8 FR6 FR12 FR11 FR14 FR7 NFR3 NFR5 NFR7 FR15 NFR8".split())
+        if len(cases) != len(expected) or {row["id"] for row in cases} != expected:
             raise RuntimeError("Incomplete case register")
+        # Exercise the existing integration fixtures against the same disposable database.
+        checks = [
+            ("booking_acceptance", "FR8 FR9"),
+            ("relocation_billing", "FR6 FR11 FR13"),
+            ("payment_collection", "FR6 FR7"),
+            ("moveout_refunds", "FR14"),
+            ("next_due_payments", "FR6 FR13"),
+        ]
+        for number, (script, requirements) in enumerate(checks, 21):
+            result = sp.run([php, f"scripts/test_{script}.php"], cwd=src, env=env,
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            output = (result.stdout + result.stderr).strip()
+            ok = result.returncode == 0 and result.stdout.strip() and not re.search(
+                r"fatal error|warning:|^FAIL|^SKIP", output, re.I | re.M)
+            cases.append(dict(id=f"MF-{number}", status="Pass" if ok else "Failed",
+                              actual=f"{requirements} ({script}) " + output))
+        (out/"case-results.json").write_text(json.dumps(cases, indent=2), encoding="utf-8")
         entered = set(hits.read_text().splitlines())
         if not entered <= functions or not functions:
             raise RuntimeError("Invalid coverage inventory")
         percent = round(100*len(entered)/len(functions),2)
-        coverage = dict(commit=commit, metric="Function entries during MF-01 through MF-20",
+        coverage = dict(commit=commit, metric="Function entries across browser and integration checks",
                         entered=len(entered),denominator=len(functions),percentage=percent,
                         functions={name:name in entered for name in sorted(functions)})
         (out/"core-coverage.json").write_text(json.dumps(coverage,indent=2))
@@ -157,9 +181,9 @@ def main():
             writer.writeheader()
             writer.writerows(cases)
         passed=sum(row["status"]=="Pass" for row in cases)
-        print(f"{passed}/20 cases passed. Core functions: {len(entered)}/{len(functions)} ({percent}%).")
+        print(f"{passed}/{len(cases)} cases passed. Core functions: {len(entered)}/{len(functions)} ({percent}%).")
         print("Evidence:",out)
-        return 0 if passed==20 else 1
+        return 0 if passed==len(cases) else 1
 
 
 if __name__=="__main__":

@@ -47,7 +47,7 @@
         try {
             const alertOptions = {
                 title:`${verb} user?`,
-                text:action==='delete' ? `Permanently delete ${form.dataset.userName}'s account? Accounts with recorded activity must be deactivated instead.` : `${verb} access for ${form.dataset.userName}?`,
+                text:action==='delete' ? `Permanently delete ${form.dataset.userName}'s account? Access will be removed. Past activity and transaction records will keep the account holder’s name.` : `${verb} access for ${form.dataset.userName}?`,
                 icon:action==='delete' ? 'warning' : 'question',showCancelButton:true,confirmButtonText:verb,cancelButtonText:'Cancel',focusCancel:true,
                 customClass:{popup:action==='delete' ? 'boarder-delete-alert boarder-delete-confirm' : 'boarder-delete-alert boarder-action-result'}
             };

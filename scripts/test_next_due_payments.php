@@ -36,8 +36,10 @@ try {
     $html=renderNextDue($pdo,$testBoarder);
     nextDueCheck(str_contains($html,'name="next_due" value="1"') && str_contains($html,date('M j, Y',strtotime($cycle['due']))),'Paid renter gets a payment form for the next due date');
     nextDueCheck(str_contains($html,'placeholder="300.00"') && str_contains($html,'data-payment-advance="1"'),'Amount placeholder and advance confirmation metadata match the next bill');
-    nextDueCheck(str_contains($html,'Next bill · Advance payment') && str_contains($html,'Coverage:'),'Payment panel identifies advance rent and its coverage dates');
-    nextDueCheck(str_contains(renderNextDue($pdo,$testBoarder,'bill'),'Pay next bill'),'Payment summary exposes the next payable bill');
+    nextDueCheck(str_contains($html,'Pay in advance') && str_contains($html,'Billing period')
+        && str_contains($html,'datetime="'.$cycle['start'].'"')
+        && str_contains($html,'datetime="'.date('Y-m-d',strtotime($cycle['start'].' +29 days')).'"'),'Payment panel identifies advance rent and its coverage dates');
+    nextDueCheck(str_contains(renderNextDue($pdo,$testBoarder,'bill'),'data-advance-toggle'),'Payment summary exposes the next payable bill');
     $request=['boarder_id'=>$testBoarder,'csrf_token'=>$token,'amount'=>'100','paid_on'=>date('Y-m-d'),'cycle_start'=>$cycle['start'],'next_due'=>'1'];
     $send=static function(array $request) use($session): array {
         $command=escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' receive '.escapeshellarg($session).' '.escapeshellarg(base64_encode(json_encode($request)));
@@ -53,12 +55,12 @@ try {
         $_GET=['q'=>$name]; $_SERVER['REQUEST_METHOD']='GET'; $_SERVER['SCRIPT_NAME']=APP_BASE.'/boarders/index.php';
         ob_start(); require __DIR__.'/../boarders/index.php'; return ob_get_clean();
     })($pdo,'Next due '.$suffix);
-    nextDueCheck(str_contains($directory,'class="boarder-payment-paid">Paid</span>') && !str_contains($directory,'class="boarder-payment-remaining"'),'Table shows Paid for the current cycle even when a future bill is partially unpaid');
+    nextDueCheck(str_contains($directory,'/payments/index.php?tenant='.$testBoarder.'"') && str_contains($html,'<strong>Paid</strong> for the current billing period.'),'View balance shows Paid for the current cycle even when a future bill is partially unpaid');
     $roomDirectory=(static function(PDO $pdo,int $roomId): string {
-        $_GET=['id'=>$roomId]; $_SERVER['REQUEST_METHOD']='GET'; $_SERVER['SCRIPT_NAME']=APP_BASE.'/rooms/view.php';
+        $_GET=['id'=>$roomId,'record_modal'=>'1']; $_SERVER['REQUEST_METHOD']='GET'; $_SERVER['SCRIPT_NAME']=APP_BASE.'/rooms/view.php';
         ob_start(); require __DIR__.'/../rooms/view.php'; return ob_get_clean();
     })($pdo,$testRoom);
-    nextDueCheck(str_contains($roomDirectory,'<th>Payment Status</th>') && str_contains($roomDirectory,'data-boarder-actions') && !str_contains($roomDirectory,'View Profile') && str_contains($roomDirectory,APP_BASE.'/boarders/delete.php'),'Room occupants reuse the Renters table and correctly routed actions');
+    nextDueCheck(str_contains($roomDirectory,'<th>Balance</th>') && str_contains($roomDirectory,'data-boarder-actions') && !str_contains($roomDirectory,'View Profile') && str_contains($roomDirectory,APP_BASE.'/boarders/delete.php'),'Room occupants reuse the Boarders table and correctly routed actions');
     nextDueCheck(str_contains($html,'data-payment-balance="20000"') && !str_contains($html,'name="next_due"'),'Later payments target the unpaid future bill');
     $result=$send($request);
     nextDueCheck(!($result['success'] ?? true) && count(dbAll($pdo,'SELECT id FROM payments WHERE boarder_id=?',[$testBoarder]))===2,'Stale next-due submissions cannot skip an unpaid bill');

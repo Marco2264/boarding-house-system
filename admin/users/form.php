@@ -8,7 +8,7 @@ if (isset($_GET['id']) && !$id) failPage('Invalid user ID.', 400);
 $allPerms = array_keys(availableStaffPermissions());
 $v = ['name' => '', 'username' => '', 'email' => '', 'role' => 'staff', 'permissions' => $allPerms];
 if ($id) {
-    $row = dbOne($pdo, 'SELECT name, username, email, role, permissions FROM users WHERE id=?', [$id]);
+    $row = dbOne($pdo, "SELECT name, username, email, role, permissions, status FROM users WHERE id=? AND username NOT LIKE 'deleted:%'", [$id]);
     if (!$row) failPage('User not found.');
     $decoded = is_string($row['permissions'] ?? null) && $row['permissions'] !== '' ? json_decode($row['permissions'], true) : null;
     $row['permissions'] = is_array($decoded) ? array_values(array_intersect($allPerms, $decoded)) : $allPerms;
@@ -19,6 +19,7 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     postGuard();
     foreach (['name', 'username', 'email', 'role'] as $key) $v[$key] = inputText($key);
+    $v['status'] = $id && isset($_POST['status']) ? inputText('status') : ($v['status'] ?? 'active');
     $rawPerms = $_POST['permissions'] ?? [];
     $v['permissions'] = is_array($rawPerms) ? array_values(array_intersect($allPerms, array_filter($rawPerms, 'is_string'))) : [];
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -33,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($v['email'] !== '' && !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('Enter a valid email address.');
         }
+        if (!in_array($v['status'], ['active','inactive'], true)) throw new RuntimeException('Invalid account status.');
         if (!in_array($v['role'], ['admin', 'staff'], true)) {
             throw new RuntimeException('Invalid role.');
         }
@@ -46,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         transaction($pdo, function() use ($pdo, $id, $v, $password) {
-            $users = dbAll($pdo, 'SELECT id, role, status FROM users ORDER BY id FOR UPDATE');
+            $users = dbAll($pdo, "SELECT id, role, status FROM users WHERE username NOT LIKE 'deleted:%' ORDER BY id FOR UPDATE");
             $before = null;
             $admins = 0;
             foreach ($users as $u) {
@@ -54,10 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($u['role'] === 'admin' && $u['status'] === 'active') $admins++;
             }
             if ($id && !$before) throw new RuntimeException('User no longer exists.');
-            if ($id === (int)currentUser()['id'] && $v['role'] !== 'admin') {
+            $disableAdmin = $v['role'] !== 'admin' || $v['status'] !== 'active';
+            if ($id === (int)currentUser()['id'] && $disableAdmin) {
                 throw new RuntimeException('You cannot remove your own Admin access.');
             }
-            if ($before && $before['role'] === 'admin' && $before['status'] === 'active' && $v['role'] !== 'admin' && $admins <= 1) {
+            if ($before && $before['role'] === 'admin' && $before['status'] === 'active' && $disableAdmin && $admins <= 1) {
                 throw new RuntimeException('The last active Admin must be retained.');
             }
             $duplicate = dbOne($pdo, 'SELECT id FROM users WHERE id<>? AND (username=? OR email=?)', [$id, $v['username'], $v['email'] ?: null]);
@@ -66,14 +69,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $permsJson = $v['role'] === 'admin' ? null : json_encode($v['permissions'], JSON_UNESCAPED_UNICODE);
             $args = [$v['name'], $v['username'], $v['email'] ?: null, $v['role'], $permsJson];
             if ($id) {
-                $sql = 'UPDATE users SET name=?, username=?, email=?, role=?, permissions=?, status=\'active\'';
+                $sql = 'UPDATE users SET name=?, username=?, email=?, role=?, permissions=?, status=?';
+                $args[] = $v['status'];
                 if ($password !== '') {
                     $sql .= ', password=?';
                     $args[] = appPasswordHash($password);
                 }
                 $args[] = $id;
                 dbRun($pdo, $sql . ' WHERE id=?', $args);
-                audit($pdo, 'user', $id, 'updated', ['role' => $v['role'], 'permissions' => $v['role'] === 'admin' ? 'all' : $v['permissions'], 'password_reset' => $password !== '']);
+                audit($pdo, 'user', $id, 'updated', ['status'=>$v['status'], 'role' => $v['role'], 'permissions' => $v['role'] === 'admin' ? 'all' : $v['permissions'], 'password_reset' => $password !== '']);
             } else {
                 $args[] = 'active';
                 $args[] = appPasswordHash($password);

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/boarder_deletion.php';
-requireLogin();
+requirePermission('manage_clients');
 requireRole('admin');
 $id=validId($_REQUEST['boarder_id'] ?? null);
 if (!$id) failPage('Invalid boarder ID.',400);

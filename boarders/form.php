@@ -2,7 +2,7 @@
 require_once __DIR__.'/../includes/app.php';
 require_once __DIR__.'/../includes/profile_input.php';
 require_once __DIR__.'/../includes/profile_section.php';
-requireLogin();
+requirePermission('manage_clients');
 
 $id = isset($_GET['id']) ? validId($_GET['id']) : 0;
 if (isset($_GET['id']) && !$id) failPage('Invalid boarder ID.', 400);

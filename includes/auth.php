@@ -122,6 +122,14 @@ function userCan(string $permission): bool
     return in_array($permission, $perms, true);
 }
 
+function requireBoarderAccess(): void
+{
+    requireLogin();
+    if (!userCan('manage_clients') && !userCan('collect_payments')) {
+        failPage('You do not have permission to access boarders.', 403);
+    }
+}
+
 function requirePermission(string $permission): void
 {
     requireLogin();

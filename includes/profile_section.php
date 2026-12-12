@@ -29,11 +29,9 @@ function profileSection(array $source, string $section, array $before): array {
         return $v;
     }
     if ($section === 'occupation') {
-        $v=['boarder_type'=>$get('boarder_type'),'occupation_uri'=>$get('occupation_uri')];
+        $v=['boarder_type'=>$get('boarder_type'),'occupation_uri'=>''];
         if (!in_array($v['boarder_type'],['student','working'],true)) throw new RuntimeException('Choose Student or Working.');
-        $v['occupation']=$v['boarder_type']==='working' ? occupationName($v['occupation_uri']) : '';
-        if ($v['boarder_type']==='student') $v['occupation_uri']='';
-        checkedText($v['occupation'],200,'Occupation',false);
+        $v['occupation']=$v['boarder_type']==='working' ? checkedText($get('occupation'),200,'Occupation') : '';
         return $v;
     }
     if ($section === 'parents') {

@@ -3,7 +3,7 @@ require_once __DIR__.'/../../includes/app.php';
 requireRole('admin');
 $q=substr(textValue($_GET,'q'),0,150);
 $term='%'.strtr($q,['!'=>'!!','%'=>'!%','_'=>'!_']).'%';
-$users=dbAll($pdo,"SELECT id,name,username,email,role,permissions,created_at FROM users WHERE name LIKE ? ESCAPE '!' OR username LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!' OR role LIKE ? ESCAPE '!' ORDER BY created_at DESC,id DESC",[$term,$term,$term,$term]);
+$users=dbAll($pdo,"SELECT id,name,username,email,role,permissions,status,created_at FROM users WHERE username NOT LIKE 'deleted:%' AND (name LIKE ? ESCAPE '!' OR username LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!' OR role LIKE ? ESCAPE '!') ORDER BY created_at DESC,id DESC",[$term,$term,$term,$term]);
 $viewer=currentUser();
 pageStart('Users & Staff', false, false, topbarTitle: true);
 ?>
@@ -30,10 +30,10 @@ pageStart('Users & Staff', false, false, topbarTitle: true);
     foreach (array_slice(preg_split('/\s+/u', trim($account['name'])) ?: [], 0, 2) as $part) $initials .= mb_substr($part, 0, 1);
     $mobileCards[] = ['key'=>'user-'.(int)$account['id'], 'title'=>$account['name'], 'url'=>'edit.php?id='.(int)$account['id'],
         'initials'=>mb_strtoupper($initials), 'meta'=>['ID '.(int)$account['id'], $account['username'] !== '' ? '@'.$account['username'] : ''],
-        'badge'=>$account['role']==='admin' ? 'Administrator' : 'Staff', 'email'=>$account['email'], 'menu'=>true];
+        'badge'=>$account['status']==='inactive' ? 'Inactive' : ($account['role']==='admin' ? 'Administrator' : 'Staff'), 'email'=>$account['email'], 'menu'=>true];
 ?>
-<tr data-record-source="user-<?= (int)$account['id'] ?>" data-user-fields="<?= e(json_encode(['name'=>$account['name'],'username'=>$account['username'],'email'=>$account['email'],'role'=>$account['role'],'permissions'=>$accountPerms], JSON_INVALID_UTF8_SUBSTITUTE)) ?>">
-<td class="record-number"><?= (int)$account['id'] ?></td><td><div class="users-identity"><span class="user-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($account['name'],0,1))) ?></span><div><a class="users-name" data-open-edit-user aria-haspopup="dialog" href="edit.php?id=<?= (int)$account['id'] ?>"><?= e($account['name']) ?></a><?php if($own): ?><span class="users-you">You</span><?php endif; ?><div class="users-username"><?= e($account['username']) ?></div></div></div></td>
+<tr data-record-source="user-<?= (int)$account['id'] ?>" data-user-fields="<?= e(json_encode(['name'=>$account['name'],'username'=>$account['username'],'email'=>$account['email'],'status'=>$account['status'],'role'=>$account['role'],'permissions'=>$accountPerms], JSON_INVALID_UTF8_SUBSTITUTE)) ?>">
+<td class="record-number"><?= (int)$account['id'] ?></td><td><div class="users-identity"><span class="user-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($account['name'],0,1))) ?></span><div><a class="users-name" data-open-edit-user aria-haspopup="dialog" href="edit.php?id=<?= (int)$account['id'] ?>"><?= e($account['name']) ?></a><?php if($own): ?><span class="users-you">You</span><?php endif; ?><div class="users-username"><?= e($account['username']) ?><?= $account['status']==='inactive' ? ' (Inactive)' : '' ?></div></div></div></td>
 <td><?= e($account['email'] ?: '-') ?></td>
 <td><?= $account['role']==='admin' ? 'Administrator' : 'Staff' ?></td>
 <td><span class="muted"><?= e($permSummary) ?></span></td>

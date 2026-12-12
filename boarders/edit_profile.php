@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__.'/../includes/app.php';
 require_once __DIR__.'/../includes/profile_section.php';
-requireLogin();
+requirePermission('manage_clients');
 postGuard();
 header('Content-Type: application/json; charset=utf-8');
 $id=validId($_POST['boarder_id'] ?? null);

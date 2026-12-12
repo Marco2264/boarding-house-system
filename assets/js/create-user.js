@@ -17,6 +17,8 @@
         if(dialog.open)return;
         opener=source;form.reset();
         editing=Boolean(source?.hasAttribute('data-open-edit-user'));
+        form.querySelector('[data-account-status]').hidden=!editing;
+        form.elements.namedItem('status').disabled=!editing;
         form.action=editing ? source.href : createUrl;
         const title=editing ? 'Edit User' : 'Create User';
         dialog.querySelector('h2').textContent=title;

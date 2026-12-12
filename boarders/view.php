@@ -2,7 +2,7 @@
 require_once __DIR__.'/../includes/app.php';
 require_once __DIR__.'/../includes/boarder_catalogs.php';
 require_once __DIR__.'/../includes/client_bills.php';
-requireLogin();
+requireBoarderAccess();
 if (!recordViewPane()) redirect('index.php');
 
 $id = validId($_GET['id'] ?? null);

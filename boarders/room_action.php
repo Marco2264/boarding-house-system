@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/boarder_deletion.php'; 
-requireLogin();
+requirePermission('manage_clients');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && textValue($_GET, 'action') === 'refund_quote') {
     requireRole('admin');

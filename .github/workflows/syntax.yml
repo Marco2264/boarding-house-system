@@ -1,0 +1,17 @@
+name: Source syntax
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check PHP files
+        run: git ls-files -z '*.php' | xargs -0 -n 1 php -l
+      - name: Check test drivers
+        run: |
+          python3 -m py_compile tests/main-functions/run_tests.py
+          node --check tests/main-functions/main-functions.cjs

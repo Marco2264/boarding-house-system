@@ -5,6 +5,12 @@
             <label for="email">Email <span class="muted">(optional)</span><input id="email" type="email" name="email" maxlength="150" value="<?= e($v['email']) ?>" autocomplete="email"></label>
             <?php if(empty($selfProfile)): ?>
             <label class="user-field-wide" for="role">Role<select id="role" name="role" data-user-role><?php foreach(['staff'=>'Staff','admin'=>'Administrator'] as $key=>$label): ?><option value="<?= $key ?>" <?= $v['role']===$key ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select></label>
+            <label class="user-field-wide" data-account-status <?= empty($id) ? 'hidden' : '' ?>>Account status
+                <select name="status" <?= empty($id) ? 'disabled' : '' ?>>
+                    <option value="active">Active</option>
+                    <option value="inactive" <?= ($v['status'] ?? '')==='inactive' ? 'selected' : '' ?>>Inactive</option>
+                </select>
+            </label>
             <?php endif; ?>
         </div>
         <?php if(empty($selfProfile)): $selectedPerms = is_array($v['permissions'] ?? null) ? $v['permissions'] : array_keys(availableStaffPermissions()); ?>

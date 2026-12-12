@@ -26,6 +26,4 @@ A PHP and MariaDB application for room reservations, boarder assignments, shared
 
 ## Test the build
 
-Point the CLI configuration at a disposable database. Some integration scripts create and update fixtures. See [test instructions](TESTING.md) and [manual acceptance cases](SYSTEM_TEST_CASES.md). A representative collection check is `php scripts/test_payment_collection.php`.
-
-The Milestone 4 dossier records four successful suites from twelve commands and 39.6% measured core function-entry coverage. The submission folder holds the raw logs. Git history in this checkout begins with the assessment snapshot.
+Follow the [release verification guide](tests/main-functions/README.md) for the isolated Windows test run. It produces a 67-check register and a core function coverage report. The GitHub Actions workflow checks source syntax separately. See [additional test instructions](TESTING.md) for individual diagnostic scripts. Never run fixture scripts against live data.
